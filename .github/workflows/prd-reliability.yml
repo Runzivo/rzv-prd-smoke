@@ -1,19 +1,17 @@
 name: prd reliability smoke
-# Four runs a day, 6 hours apart, one runner tier per run. The longest hold runs on the smallest tier.
+# Two runs a day on the 2 and 4 vCPU tiers only. The 8 and 16 vCPU tiers are not used here (2026-12-29).
 
 on:
   schedule:
     - cron: '17 0 * * *'
     - cron: '17 6 * * *'
-    - cron: '17 12 * * *'
-    - cron: '17 18 * * *'
   workflow_dispatch:
     inputs:
       tier:
         description: Runner tier (vCPU)
         required: true
         type: choice
-        options: ['2', '4', '8', '16']
+        options: ['2', '4']
         default: '2'
 
 permissions: {}
@@ -24,13 +22,13 @@ concurrency:
 
 jobs:
   smoke:
-    name: ${{ fromJSON('{"2":"rzv-ubuntu-24.04-x64-2vcpu-8gb","4":"rzv-ubuntu-24.04-x64-4vcpu-16gb","8":"rzv-ubuntu-24.04-x64-8vcpu-32gb","16":"rzv-ubuntu-24.04-x64-16vcpu-64gb"}')[fromJSON('{"2":"2","4":"4","8":"8","16":"16","17 0 * * *":"2","17 6 * * *":"4","17 12 * * *":"8","17 18 * * *":"16"}')[github.event_name == 'workflow_dispatch' && format('{0}', inputs.tier) || github.event.schedule]] }}
-    runs-on: ${{ fromJSON('{"2":"rzv-ubuntu-24.04-x64-2vcpu-8gb","4":"rzv-ubuntu-24.04-x64-4vcpu-16gb","8":"rzv-ubuntu-24.04-x64-8vcpu-32gb","16":"rzv-ubuntu-24.04-x64-16vcpu-64gb"}')[fromJSON('{"2":"2","4":"4","8":"8","16":"16","17 0 * * *":"2","17 6 * * *":"4","17 12 * * *":"8","17 18 * * *":"16"}')[github.event_name == 'workflow_dispatch' && format('{0}', inputs.tier) || github.event.schedule]] }}
-    timeout-minutes: ${{ fromJSON('{"2":55,"4":35,"8":25,"16":20}')[fromJSON('{"2":"2","4":"4","8":"8","16":"16","17 0 * * *":"2","17 6 * * *":"4","17 12 * * *":"8","17 18 * * *":"16"}')[github.event_name == 'workflow_dispatch' && format('{0}', inputs.tier) || github.event.schedule]] }}
+    name: ${{ fromJSON('{"2":"rzv-ubuntu-24.04-x64-2vcpu-8gb","4":"rzv-ubuntu-24.04-x64-4vcpu-16gb"}')[fromJSON('{"2":"2","4":"4","17 0 * * *":"2","17 6 * * *":"4"}')[github.event_name == 'workflow_dispatch' && format('{0}', inputs.tier) || github.event.schedule]] }}
+    runs-on: ${{ fromJSON('{"2":"rzv-ubuntu-24.04-x64-2vcpu-8gb","4":"rzv-ubuntu-24.04-x64-4vcpu-16gb"}')[fromJSON('{"2":"2","4":"4","17 0 * * *":"2","17 6 * * *":"4"}')[github.event_name == 'workflow_dispatch' && format('{0}', inputs.tier) || github.event.schedule]] }}
+    timeout-minutes: ${{ fromJSON('{"2":55,"4":35}')[fromJSON('{"2":"2","4":"4","17 0 * * *":"2","17 6 * * *":"4"}')[github.event_name == 'workflow_dispatch' && format('{0}', inputs.tier) || github.event.schedule]] }}
     env:
-      TIER_VCPU: ${{ fromJSON('{"2":"2","4":"4","8":"8","16":"16","17 0 * * *":"2","17 6 * * *":"4","17 12 * * *":"8","17 18 * * *":"16"}')[github.event_name == 'workflow_dispatch' && format('{0}', inputs.tier) || github.event.schedule] }}
-      LABEL: ${{ fromJSON('{"2":"rzv-ubuntu-24.04-x64-2vcpu-8gb","4":"rzv-ubuntu-24.04-x64-4vcpu-16gb","8":"rzv-ubuntu-24.04-x64-8vcpu-32gb","16":"rzv-ubuntu-24.04-x64-16vcpu-64gb"}')[fromJSON('{"2":"2","4":"4","8":"8","16":"16","17 0 * * *":"2","17 6 * * *":"4","17 12 * * *":"8","17 18 * * *":"16"}')[github.event_name == 'workflow_dispatch' && format('{0}', inputs.tier) || github.event.schedule]] }}
-      HOLD_MINUTES: ${{ fromJSON('{"2":"40","4":"20","8":"10","16":"5"}')[fromJSON('{"2":"2","4":"4","8":"8","16":"16","17 0 * * *":"2","17 6 * * *":"4","17 12 * * *":"8","17 18 * * *":"16"}')[github.event_name == 'workflow_dispatch' && format('{0}', inputs.tier) || github.event.schedule]] }}
+      TIER_VCPU: ${{ fromJSON('{"2":"2","4":"4","17 0 * * *":"2","17 6 * * *":"4"}')[github.event_name == 'workflow_dispatch' && format('{0}', inputs.tier) || github.event.schedule] }}
+      LABEL: ${{ fromJSON('{"2":"rzv-ubuntu-24.04-x64-2vcpu-8gb","4":"rzv-ubuntu-24.04-x64-4vcpu-16gb"}')[fromJSON('{"2":"2","4":"4","17 0 * * *":"2","17 6 * * *":"4"}')[github.event_name == 'workflow_dispatch' && format('{0}', inputs.tier) || github.event.schedule]] }}
+      HOLD_MINUTES: ${{ fromJSON('{"2":"40","4":"20"}')[fromJSON('{"2":"2","4":"4","17 0 * * *":"2","17 6 * * *":"4"}')[github.event_name == 'workflow_dispatch' && format('{0}', inputs.tier) || github.event.schedule]] }}
     steps:
       - name: Record start and expiry gate
         id: expiry
